@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>FundiConnect - Tanzania's Premier Fundi Marketplace</title>
+  <meta name="description" content="Connect with skilled fundis in Tanzania. Post jobs, share work, and build your network">
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <!-- EmailJS -->
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  
+  <style>
+    * { font-family: 'Inter', sans-serif; margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%); min-height: 100vh; }
+    
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #ff6a00, #ff8533); border-radius: 10px; }
+    
+    .gradient-primary { background: linear-gradient(135deg, #ff6a00 0%, #ff8533 100%); }
+    .gradient-text { background: linear-gradient(135deg, #ff6a00, #ff8533); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    
+    .btn-primary { background: linear-gradient(135deg, #ff6a00 0%, #ff8533 100%); transition: all 0.3s; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 25px -5px rgba(255, 106, 0, 0.4); }
+    
+    .online-dot { position: absolute; bottom: 2px; right: 2px; width: 12px; height: 12px; background: #22c55e; border-radius: 50%; border: 2px solid white; }
+    .offline-dot { position: absolute; bottom: 2px; right: 2px; width: 12px; height: 12px; background: #94a3b8; border-radius: 50%; border: 2px solid white; }
+    
+    .category-pill { padding: 8px 20px; border-radius: 40px; font-size: 13px; font-weight: 600; transition: all 0.3s; cursor: pointer; background: white; border: 1px solid #e2e8f0; color: #475569; white-space: nowrap; }
+    .category-pill.active { background: linear-gradient(135deg, #ff6a00, #ff8533); color: white; border: none; box-shadow: 0 4px 12px rgba(255, 106, 0, 0.3); }
+    
+    .post-card { background: white; border-radius: 24px; margin-bottom: 20px; transition: all 0.3s; border: 1px solid #eef2f6; overflow: hidden; }
+    .post-card:hover { transform: translateY(-4px); box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.1); }
+    
+    .image-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 10px; margin-top: 12px; }
+    .gallery-image { width: 100%; height: 200px; object-fit: cover; border-radius: 16px; cursor: pointer; }
+    
+    /* Top Navigation */
+    .top-nav { background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.05); position: sticky; top: 0; z-index: 50; }
+    .nav-link { padding: 12px 20px; border-radius: 40px; transition: all 0.2s; cursor: pointer; font-weight: 500; }
+    .nav-link:hover { background: #fef3e8; color: #ff6a00; }
+    .nav-link.active { background: linear-gradient(135deg, #ff6a00, #ff8533); color: white; }
+    
+    .bottom-sheet { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-radius: 24px 24px 0 0; padding: 24px; z-index: 100; transform: translateY(100%); transition: transform 0.3s; max-height: 85vh; overflow-y: auto; }
+    .bottom-sheet.show { transform: translateY(0); }
+    .bottom-sheet-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.5); z-index: 99; opacity: 0; visibility: hidden; transition: all 0.3s; }
+    .bottom-sheet-overlay.show { opacity: 1; visibility: visible; }
+    
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); z-index: 150; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .modal-content { background: white; border-radius: 24px; max-width: 500px; width: 100%; max-height: 85vh; overflow-y: auto; }
+    
+    .toast { position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); background: #1e293b; color: white; padding: 12px 24px; border-radius: 50px; z-index: 200; animation: fadeInUp 0.3s ease; font-weight: 500; white-space: nowrap; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+    
+    @media (max-width: 768px) { .toast { bottom: 80px; white-space: normal; max-width: 90%; } .nav-link { padding: 8px 12px; font-size: 12px; } }
+    
+    .profile-cover { background: linear-gradient(135deg, #ff6a00, #ff8533); height: 120px; border-radius: 24px 24px 0 0; }
+    .avatar-upload { position: relative; cursor: pointer; }
+    .avatar-upload:hover .avatar-overlay { opacity: 1; }
+    .avatar-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); border-radius: 50%; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s; }
+    .follow-btn { transition: all 0.3s; padding: 8px 20px; border-radius: 30px; font-weight: 500; }
+    .follow-btn.following { background: #e2e8f0; color: #475569; }
+    .skill-tag { background: #fef3e8; color: #ff6a00; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; display: inline-block; margin: 4px; }
+    .skill-tag:hover { background: #ff6a00; color: white; transform: scale(1.05); }
+    .verified-badge { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 2px 8px; border-radius: 20px; font-size: 10px; display: inline-flex; align-items: center; gap: 4px; }
+    
+    .notification-item { transition: all 0.2s; cursor: pointer; border-bottom: 1px solid #f0f0f0; }
+    .notification-item:hover { background: #fef3e8; }
+    .notification-unread { background: #fff7ed; border-left: 3px solid #ff6a00; }
+    
+    .chat-bubble-user { background: linear-gradient(135deg, #ff6a00, #ff8533); color: white; border-radius: 18px 18px 4px 18px; padding: 10px 14px; max-width: 80%; word-wrap: break-word; }
+    .chat-bubble-other { background: #f1f5f9; color: #1e293b; border-radius: 18px 18px 18px 4px; padding: 10px 14px; max-width: 80%; word-wrap: break-word; }
+    
+    .three-dots-menu { position: absolute; right: 12px; top: 12px; cursor: pointer; padding: 8px; border-radius: 50%; transition: all 0.2s; }
+    .three-dots-menu:hover { background: #f1f5f9; }
+    .dropdown-menu { position: absolute; right: 0; top: 35px; background: white; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); z-index: 10; min-width: 150px; display: none; }
+    .dropdown-menu.show { display: block; }
+    .dropdown-item { padding: 10px 16px; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 8px; }
+    .dropdown-item:hover { background: #fef3e8; }
+    
+    .stat-card { text-align: center; padding: 12px; border-radius: 16px; background: #f8fafc; transition: all 0.2s; cursor: pointer; }
+    .stat-card:hover { background: #fef3e8; transform: translateY(-2px); }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <div class="top-nav">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex flex-wrap justify-between items-center py-2">
+        <!-- Logo -->
+        <div class="flex items-center space-x-2">
+          <div class="gradient-primary rounded-xl p-2 shadow-md">
+            <i class="fas fa-gavel text-white text-lg"></i>
+            <i class="fas fa-screwdriver text-white text-lg ml-1"></i>
+          </div>
+          <div>
+            <span class="text-xl font-bold gradient-text">FundiConnect</span>
+            <p class="text-[10px] text-gray-500 -mt-1">Hammer & Screwdriver</p>
+          </div>
+        </div>
+        
+        <!-- Navigation Links - Desktop -->
+        <div class="hidden md:flex items-center space-x-1">
+          <div class="nav-link active" data-nav="home"><i class="fas fa-home mr-2"></i>Home</div>
+          <div class="nav-link" data-nav="search"><i class="fas fa-search mr-2"></i>Search</div>
+          <div class="nav-link" data-nav="jobs"><i class="fas fa-briefcase mr-2"></i>Jobs</div>
+          <div class="nav-link" data-nav="friends"><i class="fas fa-users mr-2"></i>Friends</div>
+          <div class="nav-link" data-nav="notifications"><i class="fas fa-bell mr-2"></i>Alerts<span id="topNotifBadge" class="ml-1 bg-red-500 text-white text-xs rounded-full px-2 py-0.5 hidden">0</span></div>
+          <div class="nav-link" data-nav="messages"><i class="fas fa-comment mr-2"></i>Chat</div>
+        </div>
+        
+        <!-- Auth & User Section -->
+        <div id="authButtons" class="flex items-center space-x-3">
+          <button onclick="showAuthModal('login')" class="px-5 py-2 text-[#ff6a00] border border-[#ff6a00] rounded-full hover:bg-[#ff6a00] hover:text-white transition font-medium">Login</button>
+          <button onclick="showAuthModal('register')" class="btn-primary px-5 py-2 rounded-full text-white font-semibold shadow-md">Sign Up</button>
+        </div>
+        
+        <div id="userMenu" class="hidden flex items-center space-x-4">
+          <div class="relative">
+            <button id="notifIcon" class="text-gray-600 hover:text-[#ff6a00] transition">
+              <i class="fas fa-bell text-xl"></i>
+              <span id="headerNotifBadge" class="absolute -top-1 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center hidden">0</span>
+            </button>
+          </div>
+          <div class="relative avatar-upload cursor-pointer" onclick="document.getElementById('avatarUpload').click()">
+            <img id="userAvatar" class="w-10 h-10 rounded-full border-2 border-[#ff6a00] object-cover">
+            <div class="avatar-overlay rounded-full"><i class="fas fa-camera text-white text-xs"></i></div>
+          </div>
+          <input type="file" id="avatarUpload" accept="image/*" class="hidden" onchange="uploadAvatar(this)">
+          <div class="hidden sm:block">
+            <p id="userName" class="text-sm font-semibold"></p>
+            <p id="userRole" class="text-xs text-gray-500"></p>
+          </div>
+          <button onclick="logout()" class="text-red-500 hover:text-red-600"><i class="fas fa-sign-out-alt"></i></button>
+        </div>
+      </div>
+      
+      <!-- Search Bar - Below nav on mobile -->
+      <div class="pb-3 md:hidden">
+        <div class="relative">
+          <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-sm"></i>
+          <input type="text" id="mobileSearch" placeholder="Search fundis, jobs, posts..." class="w-full pl-10 pr-4 py-2 bg-gray-100 border-0 rounded-full focus:outline-none focus:ring-2 focus:ring-[#ff6a00] text-sm">
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Mobile Bottom Navigation (hidden on desktop) -->
+  <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-100 md:hidden z-40">
+    <div class="flex justify-around py-2">
+      <div class="mobile-nav-item text-center py-2 px-4 active" data-nav="home"><i class="fas fa-home text-xl"></i><p class="text-xs">Home</p></div>
+      <div class="mobile-nav-item text-center py-2 px-4" data-nav="search"><i class="fas fa-search text-xl"></i><p class="text-xs">Search</p></div>
+      <div class="mobile-nav-item text-center py-2 px-4" data-nav="jobs"><i class="fas fa-briefcase text-xl"></i><p class="text-xs">Jobs</p></div>
+      <div class="mobile-nav-item text-center py-2 px-4" data-nav="notifications"><i class="fas fa-bell text-xl"></i><p class="text-xs">Alerts</p></div>
+      <div class="mobile-nav-item text-center py-2 px-4" data-nav="profile"><i class="fas fa-user text-xl"></i><p class="text-xs">Profile</p></div>
+    </div>
+  </div>
+  
+  <!-- Main Content -->
+  <div id="mainContent" class="max-w-4xl mx-auto px-4 py-6 pb-20 md:pb-6"></div>
+  
+  <!-- Create Post Bottom Sheet -->
+  <div id="createPostOverlay" class="bottom-sheet-overlay"></div>
+  <div id="createPostSheet" class="bottom-sheet">
+    <div class="flex justify-between items-center mb-5"><h3 class="text-xl font-bold gradient-text">✨ Share Your Work</h3><button onclick="closeCreatePost()" class="w-8 h-8 rounded-full bg-gray-100"><i class="fas fa-times"></i></button></div>
+    <textarea id="postDescription" placeholder="Describe your work..." class="w-full border rounded-xl p-3 mb-3" rows="3"></textarea>
+    <div class="mb-3"><input type="file" id="postImages" accept="image/*" multiple class="w-full border rounded-xl p-2"><div id="postImagePreview" class="flex flex-wrap gap-2 mt-2"></div></div>
+    <select id="postCategory" class="w-full border rounded-xl p-2.5 mb-4">
+      <option value="Plumbing">🔧 Plumbing</option><option value="Electric">⚡ Electric</option><option value="Carpentry">🪚 Carpentry</option>
+      <option value="Ujenzi">🏗️ Ujenzi</option><option value="Painting">🎨 Painting</option><option value="Welding">🔥 Welding</option>
+      <option value="Tiling">📐 Tiling</option><option value="Roofing">🏠 Roofing</option><option value="Landscaping">🌿 Landscaping</option>
+      <option value="Masonry">🧱 Masonry</option><option value="Flooring">🪵 Flooring</option>
+    </select>
+    <button onclick="createPost()" class="w-full btn-primary text-white py-3 rounded-xl font-semibold">Share Post</button>
+  </div>
+  
+  <!-- Modals -->
+  <div id="postJobModal" class="hidden"></div><div id="authModal" class="hidden"></div><div id="verificationModal" class="hidden"></div>
+  <div id="forgotPasswordModal" class="hidden"></div><div id="chatModal" class="hidden"></div><div id="commentModal" class="hidden"></div>
+  <div id="editProfileModal" class="hidden"></div><div id="jobDetailModal" class="hidden"></div><div id="notificationsModal" class="hidden"></div>
+  
+  <script>
+    emailjs.init("SMt98YFgQBH0VS4dc");
+    const EMAIL_CONFIG = { serviceId: "service_4wwvfm2", templateId: "template_8cs6t4v" };
+    
+    let users = JSON.parse(localStorage.getItem('fundi_users_v3') || '[]');
+    let posts = JSON.parse(localStorage.getItem('fundi_posts_v3') || '[]');
+    let jobs = JSON.parse(localStorage.getItem('fundi_jobs_v3') || '[]');
+    let messages = JSON.parse(localStorage.getItem('fundi_messages_v3') || '[]');
+    let notifications = JSON.parse(localStorage.getItem('fundi_notifications_v3') || '[]');
+    let currentUser = JSON.parse(localStorage.getItem('fundi_currentUser_v3') || 'null');
+    let selectedImages = [];
+    let currentPostId = null;
+    let currentChatPartner = null;
+    let pendingVerification = null;
+    let currentCategory = 'all';
+    let currentNav = 'home';
+    let currentSearchTerm = '';
+    
+    const ALL_SKILLS = ["Plumbing", "Electric", "Carpentry", "Ujenzi", "Painting", "Welding", "Tiling", "Roofing", "Landscaping", "Masonry", "Flooring", "Cabinet Making", "Fencing", "Plastering", "Window Installation", "Door Installation", "Paving"];
+    
+    if(users.length === 0) {
+      users = [
+        { id: 1, name: "Ali Fundi", email: "ali@fundi.com", password: "123456", role: "fundi", skills: ["Plumbing", "Electric"], location: "Dar es Salaam", phone: "+255 712 345 678", bio: "Expert plumber & electrician with 10+ years experience. Fast response, quality work guaranteed!", avatar: "https://ui-avatars.com/api/?background=ff6a00&color=fff&name=Ali", emailVerified: true, online: true, followers: [2,3], following: [2], posts: [], completedJobs: 47, rating: 4.8, joined: new Date().toISOString() },
+        { id: 2, name: "Neema Fundi", email: "neema@fundi.com", password: "123456", role: "fundi", skills: ["Carpentry", "Painting"], location: "Arusha", phone: "+255 765 432 100", bio: "Professional carpenter and painter. Quality work at affordable prices.", avatar: "https://ui-avatars.com/api/?background=ff6a00&color=fff&name=Neema", emailVerified: true, online: false, followers: [1], following: [1], posts: [], completedJobs: 32, rating: 4.9, joined: new Date().toISOString() },
+        { id: 3, name: "John Client", email: "john@client.com", password: "123456", role: "client", location: "Dar es Salaam", phone: "+255 689 123 456", bio: "Looking for reliable fundis for my construction projects", avatar: "https://ui-avatars.com/api/?background=ff6a00&color=fff&name=John", emailVerified: true, online: true, followers: [], following: [1,2], posts: [], completedJobs: 0, rating: 0, joined: new Date().toISOString() }
+      ];
+      localStorage.setItem('fundi_users_v3', JSON.stringify(users));
+    }
+    
+    if(posts.length === 0) {
+      posts = [
+        { id: 1, userId: 1, description: "Complete kitchen renovation with modern tiles and custom cabinets. The client was extremely happy with the result! 🏠✨", images: ["https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=400&h=300&fit=crop"], category: "Ujenzi", likes: [3], comments: [{ userId: 3, text: "Amazing work! How long did it take?", createdAt: new Date().toISOString() }], shares: 2, createdAt: new Date().toISOString() },
+        { id: 2, userId: 2, description: "Custom mahogany wardrobe with modern design. Perfect fit and beautiful finish! 🪚✨", images: ["https://images.unsplash.com/photo-1595428774223-ef52624120d2?w=400&h=300&fit=crop"], category: "Carpentry", likes: [1], comments: [], shares: 1, createdAt: new Date().toISOString() }
+      ];
+      localStorage.setItem('fundi_posts_v3', JSON.stringify(posts));
+    }
+    
+    if(jobs.length === 0) {
+      jobs = [
+        { id: 1, title: "Fix leaking pipe", category: "Plumbing", budget: 80000, location: "Kinondoni", description: "Bathroom pipe leaking, need immediate fix", clientId: 3, status: "open", applicants: [], createdAt: new Date().toISOString() },
+        { id: 2, title: "Install electrical wiring", category: "Electric", budget: 150000, location: "Mbezi", description: "New house needs complete electrical wiring", clientId: 3, status: "open", applicants: [], createdAt: new Date().toISOString() }
+      ];
+      localStorage.setItem('fundi_jobs_v3', JSON.stringify(jobs));
+    }
+    
+    function generateCode() { return Math.floor(100000 + Math.random() * 900000).toString(); }
+    
+    function addNotification(userId, type, message, relatedId) {
+      const newNotif = { id: Date.now(), userId, type, message, relatedId, read: false, createdAt: new Date().toISOString() };
+      notifications.unshift(newNotif);
+      localStorage.setItem('fundi_notifications_v3', JSON.stringify(notifications));
+      updateNotificationBadges();
+    }
+    
+    function updateNotificationBadges() {
+      const unreadCount = notifications.filter(n => n.userId === currentUser?.id && !n.read).length;
+      ['topNotifBadge', 'headerNotifBadge'].forEach(id => {
+        const badge = document.getElementById(id);
+        if(badge) {
+          if(unreadCount > 0) { badge.innerText = unreadCount; badge.classList.remove('hidden'); }
+          else badge.classList.add('hidden');
+        }
+      });
+    }
+    
+    function markNotificationsRead() {
+      notifications.forEach(n => { if(n.userId === currentUser?.id && !n.read) n.read = true; });
+      localStorage.setItem('fundi_notifications_v3', JSON.stringify(notifications));
+      updateNotificationBadges();
+    }
+    
+    function showNotifications() {
+      const userNotifs = notifications.filter(n => n.userId === currentUser?.id);
+      markNotificationsRead();
+      const modalHtml = `<div class="modal-overlay" onclick="closeModal('notificationsModal')"><div class="modal-content" onclick="event.stopPropagation()"><div class="p-4 border-b sticky top-0 bg-white"><h3 class="text-xl font-bold">🔔 Notifications</h3><p class="text-xs text-gray-500">Recent activity</p></div><div class="max-h-96 overflow-y-auto">${userNotifs.length ? userNotifs.map(n => { const user = users.find(u => u.id === n.relatedId); return `<div class="notification-item p-4 ${!n.read ? 'notification-unread' : ''}" onclick="viewProfile(${n.relatedId}); closeModal('notificationsModal')"><div class="flex items-center space-x-3"><div class="relative"><img src="${user?.avatar}" class="w-10 h-10 rounded-full"><div class="${user?.online ? 'online-dot' : 'offline-dot'}"></div></div><div><p class="text-sm">${n.message}</p><p class="text-xs text-gray-400">${new Date(n.createdAt).toLocaleString()}</p></div></div></div>`; }).join('') : '<div class="text-center py-8 text-gray-500"><i class="fas fa-bell-slash text-3xl mb-2 opacity-50"></i><p>No notifications yet</p></div>'}</div></div></div>`;
+      document.getElementById('notificationsModal').innerHTML = modalHtml;
+      openModal('notificationsModal');
+    }
+    
+    async function sendVerificationEmail(email, name, code) {
+      try { await emailjs.send(EMAIL_CONFIG.serviceId, EMAIL_CONFIG.templateId, { to_name: name, to_email: email, verification_code: code }); showToast(`📧 Code sent to ${email}`, 'success'); } catch(e) { showToast(`Code: ${code}`, 'info'); }
+      document.getElementById('verifyEmail').innerText = email;
+      openModal('verificationModal');
+    }
+    
+    function verifyEmail(email, code) {
+      const user = users.find(u => u.email === email);
+      if(user && user.verificationCode === code) {
+        user.emailVerified = true; user.verificationCode = null; saveData(); showToast('✅ Email verified!', 'success'); closeModal('verificationModal');
+        currentUser = user; saveData(); updateUI(); showHome(); return true;
+      }
+      showToast('❌ Invalid code', 'error'); return false;
+    }
+    
+    function saveData() {
+      localStorage.setItem('fundi_users_v3', JSON.stringify(users));
+      localStorage.setItem('fundi_posts_v3', JSON.stringify(posts));
+      localStorage.setItem('fundi_jobs_v3', JSON.stringify(jobs));
+      localStorage.setItem('fundi_messages_v3', JSON.stringify(messages));
+      if(currentUser) localStorage.setItem('fundi_currentUser_v3', JSON.stringify(currentUser));
+    }
+    
+    function updateUI() {
+      const authButtons = document.getElementById('authButtons');
+      const userMenu = document.getElementById('userMenu');
+      if(currentUser) {
+        authButtons.classList.add('hidden');
+        userMenu.classList.remove('hidden');
+        document.getElementById('userName').innerHTML = currentUser.name;
+        document.getElementById('userRole').innerText = currentUser.role === 'fundi' ? '🔨 Fundi' : '👔 Client';
+        document.getElementById('userAvatar').src = currentUser.avatar;
+        updateNotificationBadges();
+      } else {
+        authButtons.classList.remove('hidden');
+        userMenu.classList.add('hidden');
+      }
+    }
+    
+    function uploadAvatar(input) {
+      if(input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => { currentUser.avatar = e.target.result; document.getElementById('userAvatar').src = e.target.result; saveData(); showToast('Profile photo updated!', 'success'); showProfile(); };
+        reader.readAsDataURL(input.files[0]);
+      }
+    }
+    
+    function handleImageSelect(e) {
+      selectedImages = Array.from(e.target.files);
+      const container = document.getElementById('postImagePreview'); container.innerHTML = '';
+      selectedImages.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = (e) => { container.innerHTML += `<div class="relative"><img src="${e.target.result}" class="w-16 h-16 object-cover rounded-lg"><button onclick="removeImage(${idx})" class="absolute -top-2 -right-2 bg-red-500 text-white rounded-full w-5 h-5 text-xs">×</button></div>`; };
+        reader.readAsDataURL(file);
+      });
+    }
+    
+    function removeImage(idx) { selectedImages.splice(idx, 1); handleImageSelect({ target: { files: selectedImages } }); }
+    document.getElementById('postImages')?.addEventListener('change', handleImageSelect);
+    async function convertImages() { return Promise.all(selectedImages.map(f => new Promise(r => { const fr = new FileReader(); fr.onload = e => r(e.target.result); fr.readAsDataURL(f); }))); }
+    
+    async function createPost() {
+      const desc = document.getElementById('postDescription').value; const cat = document.getElementById('postCategory').value;
+      if(!desc) { showToast('Please describe your work', 'error'); return; }
+      let images = selectedImages.length ? await convertImages() : [];
+      const newPost = { id: Date.now(), userId: currentUser.id, description: desc, images, category: cat, likes: [], comments: [], shares: 0, createdAt: new Date().toISOString() };
+      posts.unshift(newPost); saveData(); closeCreatePost(); showToast('Post shared!', 'success'); showHome();
+    }
+    
+    function closeCreatePost() {
+      document.getElementById('createPostSheet').classList.remove('show'); document.getElementById('createPostOverlay').classList.remove('show');
+      selectedImages = []; document.getElementById('postDescription').value = ''; document.getElementById('postImages').value = ''; document.getElementById('postImagePreview').innerHTML = '';
+    }
+    
+    function openCreatePost() { if(!currentUser) { showAuthModal('login'); return; } document.getElementById('createPostSheet').classList.add('show'); document.getElementById('createPostOverlay').classList.add('show'); }
+    
+    function followUser(userId) {
+      const userToFollow = users.find(u => u.id === userId);
+      if(currentUser.following?.includes(userId)) {
+        currentUser.following = currentUser.following.filter(id => id !== userId);
+        userToFollow.followers = userToFollow.followers.filter(id => id !== currentUser.id);
+        showToast(`Unfollowed ${userToFollow.name}`, 'info');
+      } else {
+        if(!currentUser.following) currentUser.following = [];
+        currentUser.following.push(userId);
+        if(!userToFollow.followers) userToFollow.followers = [];
+        userToFollow.followers.push(currentUser.id);
+        addNotification(userId, 'follow', `${currentUser.name} started following you`, currentUser.id);
+        showToast(`Following ${userToFollow.name}!`, 'success');
+      }
+      saveData(); 
+      if(currentNav === 'profile') showProfile();
+      else if(currentNav === 'friends') showFriends();
+      else showHome();
+    }
+    
+    function likePost(postId) {
+      const post = posts.find(p => p.id === postId);
+      if(post.likes.includes(currentUser.id)) {
+        post.likes = post.likes.filter(uid => uid !== currentUser.id);
+      } else {
+        post.likes.push(currentUser.id);
+        const postOwner = users.find(u => u.id === post.userId);
+        if(postOwner.id !== currentUser.id) {
+          addNotification(post.userId, 'like', `${currentUser.name} liked your post`, currentUser.id);
+        }
+      }
+      saveData(); showHome();
+    }
+    
+    function showComments(postId) {
+      currentPostId = postId;
+      const post = posts.find(p => p.id === postId);
+      const commentsHtml = post.comments?.length ? post.comments.map(c => { const u = users.find(us => us.id === c.userId); return `<div class="flex space-x-2 mb-3 cursor-pointer" onclick="viewProfile(${u?.id})"><img src="${u?.avatar}" class="w-8 h-8 rounded-full"><div class="flex-1 bg-gray-50 rounded-lg p-2"><p class="font-semibold text-sm">${u?.name}</p><p class="text-sm">${c.text}</p><p class="text-xs text-gray-400">${new Date(c.createdAt).toLocaleString()}</p></div></div>`; }).join('') : '<div class="text-center text-gray-500 py-4">No comments yet</div>';
+      const modalHtml = `<div class="modal-overlay" onclick="closeModal('commentModal')"><div class="modal-content h-[500px] flex flex-col" onclick="event.stopPropagation()"><div class="p-4 border-b flex justify-between items-center"><h3 class="font-bold">Comments (${post.comments?.length || 0})</h3><button onclick="closeModal('commentModal')"><i class="fas fa-times"></i></button></div><div class="flex-1 overflow-y-auto p-4 space-y-3">${commentsHtml}</div><div class="p-4 border-t flex"><input type="text" id="commentInput" placeholder="Write a comment..." class="flex-1 border rounded-xl px-3 py-2"><button onclick="submitComment()" class="ml-2 btn-primary text-white px-4 py-2 rounded-xl">Post</button></div></div></div>`;
+      document.getElementById('commentModal').innerHTML = modalHtml; openModal('commentModal');
+    }
+    
+    function submitComment() {
+      const text = document.getElementById('commentInput')?.value.trim();
+      if(!text) return;
+      const post = posts.find(p => p.id === currentPostId);
+      if(!post.comments) post.comments = [];
+      post.comments.push({ userId: currentUser.id, text, createdAt: new Date().toISOString() });
+      const postOwner = users.find(u => u.id === post.userId);
+      if(postOwner.id !== currentUser.id) {
+        addNotification(post.userId, 'comment', `${currentUser.name} commented on your post: "${text.substring(0, 50)}..."`, currentUser.id);
+      }
+      saveData(); showComments(currentPostId); showToast('Comment added!', 'success');
+    }
+    
+    function sharePost(postId) {
+      const post = posts.find(p => p.id === postId);
+      post.shares = (post.shares || 0) + 1;
+      saveData(); showToast('Post shared!', 'success'); showHome();
+    }
+    
+    function deletePost(postId) {
+      if(confirm('Are you sure you want to delete this post?')) {
+        posts = posts.filter(p => p.id !== postId);
+        saveData(); showToast('Post deleted', 'success'); showHome();
+      }
+    }
+    
+    function reportPost(postId) {
+      showToast('Report submitted. We will review it.', 'info');
+    }
+    
+    function viewProfile(userId) {
+      const user = users.find(u => u.id === userId);
+      if(!user) return;
+      const userPosts = posts.filter(p => p.userId === userId);
+      const isFollowing = currentUser?.following?.includes(userId);
+      const isOwnProfile = currentUser?.id === userId;
+      document.getElementById('mainContent').innerHTML = `
+        <div class="animate-fadeInUp"><div class="bg-white rounded-2xl shadow-sm overflow-hidden"><div class="profile-cover"></div><div class="px-6 pb-6 relative"><div class="flex justify-between items-start"><div class="relative -mt-12"><div class="avatar-upload ${isOwnProfile ? 'cursor-pointer' : ''}" onclick="${isOwnProfile ? "document.getElementById('avatarUpload').click()" : ""}"><img src="${user.avatar}" class="w-24 h-24 rounded-full border-4 border-white shadow-lg"><div class="avatar-overlay rounded-full"><i class="fas fa-camera text-white text-sm"></i></div></div><div class="${user.online ? 'online-dot' : 'offline-dot'} bottom-1 right-1"></div></div><div class="mt-2">${!isOwnProfile ? `<button onclick="followUser(${userId})" class="follow-btn ${isFollowing ? 'following' : 'bg-[#ff6a00] text-white'}">${isFollowing ? '✓ Following' : '+ Follow'}</button>` : `<button onclick="showEditProfile()" class="px-4 py-2 border rounded-full text-sm hover:bg-gray-50">Edit Profile</button>`}</div></div><h2 class="text-xl font-bold mt-3">${user.name} ${user.emailVerified ? '<span class="verified-badge ml-1"><i class="fas fa-check-circle"></i> Verified</span>' : ''}</h2><p class="text-[#ff6a00] font-medium">${user.role === 'fundi' ? '🔨 Professional Fundi' : '👔 Client'}</p><p class="text-gray-600 text-sm mt-1"><i class="fas fa-map-marker-alt"></i> ${user.location || 'Tanzania'}</p><p class="text-gray-600 text-sm"><i class="fas fa-phone"></i> ${user.phone || 'Not provided'}</p><p class="text-gray-600 text-sm"><i class="fas fa-calendar-alt"></i> Joined ${new Date(user.joined).toLocaleDateString()}</p>${user.bio ? `<p class="text-gray-700 mt-3 p-3 bg-gray-50 rounded-xl">${user.bio}</p>` : ''}<div class="flex justify-around mt-4 py-3 border-y"><div class="stat-card flex-1 mx-1" onclick="viewUserPosts(${userId})"><p class="font-bold text-xl">${userPosts.length}</p><p class="text-xs text-gray-500">Posts</p></div><div class="stat-card flex-1 mx-1" onclick="viewFollowers(${userId})"><p class="font-bold text-xl">${user.followers?.length || 0}</p><p class="text-xs text-gray-500">Followers</p></div><div class="stat-card flex-1 mx-1" onclick="viewFollowing(${userId})"><p class="font-bold text-xl">${user.following?.length || 0}</p><p class="text-xs text-gray-500">Following</p></div><div class="stat-card flex-1 mx-1"><p class="font-bold text-xl">${user.completedJobs || 0}</p><p class="text-xs text-gray-500">Jobs</p></div></div>${user.skills?.length ? `<div class="mt-4"><p class="text-sm font-medium mb-2">🛠️ Skills & Expertise</p><div class="flex flex-wrap">${user.skills.map(s => `<span class="skill-tag">${s}</span>`).join('')}</div></div>` : ''}<div class="flex gap-2 mt-4">${!isOwnProfile ? `<button onclick="startChat(${userId})" class="flex-1 btn-primary text-white py-2 rounded-xl"><i class="fas fa-comment mr-2"></i>Message</button><button onclick="requestService(${userId})" class="flex-1 border border-[#ff6a00] text-[#ff6a00] py-2 rounded-xl"><i class="fas fa-handshake mr-2"></i>Request Service</button>` : ''}</div></div></div><h3 class="font-bold text-lg mt-6 mb-3">📱 Posts</h3>${userPosts.length ? userPosts.map(p => renderPost(p)).join('') : '<div class="text-center py-8 text-gray-500"><i class="fas fa-newspaper text-3xl mb-2 opacity-50"></i><p>No posts yet</p></div>'}</div>`;
+    }
+    
+    function renderPost(post) {
+      const user = users.find(u => u.id === post.userId);
+      const isLiked = post.likes?.includes(currentUser?.id);
+      const isFollowing = currentUser?.following?.includes(user?.id);
+      const isOwnPost = currentUser?.id === user?.id;
+      return `<div class="post-card p-4 relative"><div class="flex items-center justify-between mb-3"><div class="flex items-center space-x-3 cursor-pointer" onclick="viewProfile(${user?.id})"><div class="relative"><img src="${user?.avatar}" class="w-10 h-10 rounded-full"><div class="${user?.online ? 'online-dot' : 'offline-dot'}"></div></div><div><p class="font-semibold">${user?.name} ${user?.emailVerified ? '<span class="verified-badge ml-1"><i class="fas fa-check-circle"></i> Verified</span>' : ''}</p><p class="text-xs text-gray-500">${new Date(post.createdAt).toLocaleDateString()} • ${post.category}</p></div></div><div class="relative"><button class="three-dots-menu" onclick="toggleDropdown(${post.id})"><i class="fas fa-ellipsis-h text-gray-400"></i></button><div id="dropdown-${post.id}" class="dropdown-menu"><div class="dropdown-item" onclick="reportPost(${post.id})"><i class="fas fa-flag text-red-500"></i>Report</div>${isOwnPost ? `<div class="dropdown-item" onclick="deletePost(${post.id})"><i class="fas fa-trash text-red-500"></i>Delete</div>` : ''}</div></div></div><p class="text-gray-700 mb-3">${post.description}</p>${post.images?.length ? `<div class="image-gallery mb-3">${post.images.map(img => `<img src="${img}" class="gallery-image" onclick="window.open('${img}','_blank')">`).join('')}</div>` : ''}<div class="flex items-center space-x-4 text-sm text-gray-500 mb-3"><span class="cursor-pointer hover:text-red-500" onclick="likePost(${post.id})"><i class="fas ${isLiked ? 'fa-heart text-red-500' : 'fa-heart'}"></i> ${post.likes?.length || 0}</span><span class="cursor-pointer hover:text-[#ff6a00]" onclick="showComments(${post.id})"><i class="far fa-comment"></i> ${post.comments?.length || 0}</span><span class="cursor-pointer hover:text-green-500" onclick="sharePost(${post.id})"><i class="far fa-share-square"></i> ${post.shares || 0}</span></div><div class="flex border-t pt-3 gap-2"><button onclick="likePost(${post.id})" class="flex-1 py-2 rounded-lg hover:bg-gray-50"><i class="far fa-heart ${isLiked ? 'fas fa-heart text-red-500' : 'far fa-heart'}"></i> Like</button><button onclick="showComments(${post.id})" class="flex-1 py-2 rounded-lg hover:bg-gray-50"><i class="far fa-comment"></i> Comment</button><button onclick="sharePost(${post.id})" class="flex-1 py-2 rounded-lg hover:bg-gray-50"><i class="far fa-share-square"></i> Share</button><button onclick="startChat(${user?.id})" class="flex-1 py-2 rounded-lg hover:bg-orange-50 text-[#ff6a00]"><i class="fas fa-comment-dots"></i> Message</button></div></div>`;
+    }
+    
+    function toggleDropdown(postId) {
+      document.querySelectorAll('.dropdown-menu').forEach(menu => { if(menu.id !== `dropdown-${postId}`) menu.classList.remove('show'); });
+      const dropdown = document.getElementById(`dropdown-${postId}`);
+      dropdown.classList.toggle('show');
+    }
+    
+    document.addEventListener('click', function(e) { if(!e.target.closest('.three-dots-menu')) { document.querySelectorAll('.dropdown-menu').forEach(menu => menu.classList.remove('show')); } });
+    
+    function showHome() {
+      if(!currentUser) { showAuthModal('login'); return; }
+      currentNav = 'home'; updateActiveNav();
+      const filtered = currentCategory === 'all' ? posts : posts.filter(p => p.category === currentCategory);
+      const topFundis = users.filter(u => u.role === 'fundi' && u.emailVerified).slice(0, 5);
+      document.getElementById('mainContent').innerHTML = `
+        <div><div class="gradient-primary rounded-2xl p-6 mb-6 text-white"><h1 class="text-2xl font-bold mb-2">Welcome back, ${currentUser.name}! 👋</h1><p class="mb-4">Find trusted fundis or showcase your skills</p>${currentUser.role === 'fundi' ? `<button onclick="openCreatePost()" class="bg-white text-[#ff6a00] px-5 py-2 rounded-full font-semibold"><i class="fas fa-plus mr-2"></i>Share Your Work</button>` : `<button onclick="openPostJobModal()" class="bg-white text-[#ff6a00] px-5 py-2 rounded-full font-semibold"><i class="fas fa-briefcase mr-2"></i>Post a Job</button>`}</div>
+        <div class="flex overflow-x-auto gap-2 mb-6 pb-2">${['all','Plumbing','Electric','Carpentry','Ujenzi','Painting','Welding','Tiling'].map(c => `<div class="category-pill ${currentCategory === c ? 'active' : ''}" data-cat="${c}">${c === 'all' ? 'All' : c === 'Plumbing' ? '🔧 Plumbing' : c === 'Electric' ? '⚡ Electric' : c === 'Carpentry' ? '🪚 Carpentry' : c === 'Ujenzi' ? '🏗️ Ujenzi' : c === 'Painting' ? '🎨 Painting' : c === 'Welding' ? '🔥 Welding' : '📐 Tiling'}</div>`).join('')}</div>
+        <div class="mb-6"><div class="flex justify-between items-center mb-3"><h3 class="font-bold text-lg">⭐ Top Fundis</h3><button onclick="showFriends()" class="text-[#ff6a00] text-sm">See all →</button></div><div class="flex overflow-x-auto gap-3 pb-2">${topFundis.map(f => `<div class="flex-shrink-0 text-center cursor-pointer" onclick="viewProfile(${f.id})"><div class="relative"><img src="${f.avatar}" class="w-16 h-16 rounded-full border-2 border-[#ff6a00]"><div class="${f.online ? 'online-dot' : 'offline-dot'}"></div></div><p class="text-xs font-medium mt-1">${f.name}</p><div class="flex items-center justify-center text-xs"><i class="fas fa-star text-yellow-400"></i><span class="ml-1">${f.rating || 4.5}</span></div></div>`).join('')}</div></div>
+        <div><h3 class="font-bold text-lg mb-3">📱 Latest Posts</h3><div id="postsFeed"></div></div></div>`;
+      document.querySelectorAll('.category-pill').forEach(p => p.addEventListener('click', () => { currentCategory = p.dataset.cat; showHome(); }));
+      document.getElementById('postsFeed').innerHTML = filtered.length ? filtered.map(p => renderPost(p)).join('') : '<div class="text-center py-12 text-gray-500">No posts yet</div>';
+    }
+    
+    function showSearch() {
+      currentNav = 'search'; updateActiveNav();
+      document.getElementById('mainContent').innerHTML = `
+        <div><h2 class="text-2xl font-bold mb-4">🔍 Search</h2><div class="relative mb-6"><i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i><input type="text" id="globalSearch" placeholder="Search users, posts, jobs..." class="w-full pl-10 pr-4 py-3 bg-white border rounded-2xl focus:outline-none focus:border-[#ff6a00]"></div>
+        <div id="searchResults"></div></div>`;
+      document.getElementById('globalSearch')?.addEventListener('input', performGlobalSearch);
+    }
+    
+    function performGlobalSearch() {
+      const term = document.getElementById('globalSearch').value.toLowerCase();
+      if(!term) { document.getElementById('searchResults').innerHTML = '<div class="text-center py-8 text-gray-500">Start typing to search...</div>'; return; }
+      const matchedUsers = users.filter(u => u.name.toLowerCase().includes(term) || u.location?.toLowerCase().includes(term) || u.skills?.some(s => s.toLowerCase().includes(term)));
+      const matchedPosts = posts.filter(p => p.description.toLowerCase().includes(term) || p.category.toLowerCase().includes(term));
+      const matchedJobs = jobs.filter(j => j.title.toLowerCase().includes(term) || j.description.toLowerCase().includes(term) || j.category.toLowerCase().includes(term));
+      document.getElementById('searchResults').innerHTML = `
+        ${matchedUsers.length ? `<div class="mb-6"><h3 class="font-bold text-lg mb-3">👥 Users (${matchedUsers.length})</h3>${matchedUsers.map(u => `<div class="bg-white rounded-2xl p-4 mb-2 shadow-sm flex items-center space-x-3 cursor-pointer" onclick="viewProfile(${u.id})"><img src="${u.avatar}" class="w-12 h-12 rounded-full"><div><p class="font-semibold">${u.name}</p><p class="text-sm text-gray-500">${u.role === 'fundi' ? u.skills?.join(', ') : 'Client'} • ${u.location}</p></div></div>`).join('')}</div>` : ''}
+        ${matchedPosts.length ? `<div class="mb-6"><h3 class="font-bold text-lg mb-3">📱 Posts (${matchedPosts.length})</h3>${matchedPosts.map(p => renderPost(p)).join('')}</div>` : ''}
+        ${matchedJobs.length ? `<div><h3 class="font-bold text-lg mb-3">💼 Jobs (${matchedJobs.length})</h3>${matchedJobs.map(j => `<div class="bg-white rounded-2xl p-4 mb-2 shadow-sm"><p class="font-semibold">${j.title}</p><p class="text-sm text-gray-500">${j.category} • ${j.location} • TZS ${j.budget.toLocaleString()}</p><button onclick="viewJobDetails(${j.id})" class="mt-2 text-[#ff6a00] text-sm">View Details</button></div>`).join('')}</div>` : ''}
+        ${!matchedUsers.length && !matchedPosts.length && !matchedJobs.length ? '<div class="text-center py-8 text-gray-500">No results found</div>' : ''}`;
+    }
+    
+    function showJobs() {
+      if(!currentUser) { showAuthModal('login'); return; }
+      currentNav = 'jobs'; updateActiveNav();
+      const availableJobs = jobs.filter(j => j.status === 'open');
+      document.getElementById('mainContent').innerHTML = `
+        <div><div class="flex justify-between items-center mb-4"><h2 class="text-2xl font-bold">📋 Available Jobs</h2>${currentUser.role === 'client' ? `<button onclick="openPostJobModal()" class="btn-primary text-white px-5 py-2 rounded-full text-sm"><i class="fas fa-plus mr-1"></i>Post Job</button>` : ''}</div>
+        ${availableJobs.length ? availableJobs.map(job => { const client = users.find(u => u.id === job.clientId); return `<div class="bg-white rounded-2xl p-5 mb-3 shadow-sm border hover:shadow-md transition"><h3 class="font-bold text-lg">${job.title}</h3><p class="text-sm text-gray-500 mt-1"><i class="fas fa-tag"></i> ${job.category} • <i class="fas fa-map-marker-alt"></i> ${job.location}</p><p class="text-gray-600 mt-2">${job.description}</p><p class="text-2xl font-bold text-[#ff6a00] mt-2">TZS ${job.budget.toLocaleString()}</p><div class="flex mt-4 gap-2">${currentUser.role === 'fundi' ? `<button onclick="applyForJob(${job.id})" class="flex-1 btn-primary text-white py-2 rounded-xl font-semibold"><i class="fas fa-paper-plane mr-1"></i>Apply Now</button>` : ''}<button onclick="startChat(${client?.id})" class="flex-1 border border-[#ff6a00] text-[#ff6a00] py-2 rounded-xl font-semibold"><i class="fas fa-comment mr-1"></i>Contact Client</button><button onclick="viewJobDetails(${job.id})" class="flex-1 border border-gray-300 py-2 rounded-xl"><i class="fas fa-info-circle mr-1"></i>Details</button></div></div>`; }).join('') : '<div class="text-center py-12 text-gray-500">No jobs available</div>'}</div>`;
+    }
+    
+    function viewJobDetails(jobId) {
+      const job = jobs.find(j => j.id === jobId);
+      const client = users.find(u => u.id === job.clientId);
+      const modalHtml = `<div class="modal-overlay" onclick="closeModal('jobDetailModal')"><div class="modal-content p-6" onclick="event.stopPropagation()"><h3 class="text-xl font-bold mb-2">${job.title}</h3><p class="text-sm text-gray-500 mb-3">Posted by ${client?.name} • ${new Date(job.createdAt).toLocaleDateString()}</p><div class="space-y-3"><p><strong>Category:</strong> ${job.category}</p><p><strong>Location:</strong> ${job.location}</p><p><strong>Budget:</strong> TZS ${job.budget.toLocaleString()}</p><p><strong>Description:</strong> ${job.description}</p></div><div class="flex gap-2 mt-4">${currentUser.role === 'fundi' ? `<button onclick="applyForJob(${job.id}); closeModal('jobDetailModal')" class="flex-1 btn-primary text-white py-2 rounded-xl">Apply Now</button>` : ''}<button onclick="startChat(${client?.id}); closeModal('jobDetailModal')" class="flex-1 border border-[#ff6a00] text-[#ff6a00] py-2 rounded-xl">Contact Client</button><button onclick="closeModal('jobDetailModal')" class="flex-1 border border-gray-300 py-2 rounded-xl">Close</button></div></div></div>`;
+      document.getElementById('jobDetailModal').innerHTML = modalHtml; openModal('jobDetailModal');
+    }
+    
+    function applyForJob(jobId) {
+      const job = jobs.find(j => j.id === jobId);
+      if(!job.applicants) job.applicants = [];
+      if(job.applicants.includes(currentUser.id)) { showToast('You already applied!', 'info'); return; }
+      job.applicants.push(currentUser.id);
+      saveData();
+      addNotification(job.clientId, 'job_application', `${currentUser.name} applied for your job: ${job.title}`, currentUser.id);
+      startChat(job.clientId);
+      showToast('Application sent! Check your messages.', 'success');
+    }
+    
+    function showMessages() {
+      if(!currentUser) { showAuthModal('login'); return; }
+      currentNav = 'messages'; updateActiveNav();
+      const conv = {};
+      messages.filter(m => m.senderId === currentUser.id || m.receiverId === currentUser.id).forEach(msg => {
+        const otherId = msg.senderId === currentUser.id ? msg.receiverId : msg.senderId;
+        if(!conv[otherId] || new Date(msg.timestamp) > new Date(conv[otherId].timestamp)) conv[otherId] = msg;
+      });
+      document.getElementById('mainContent').innerHTML = `<div><h2 class="text-2xl font-bold mb-4">💬 Messages</h2>${Object.keys(conv).length ? Object.entries(conv).map(([id, msg]) => { const u = users.find(us => us.id == id); return `<div class="bg-white rounded-2xl p-4 mb-3 shadow-sm cursor-pointer hover:shadow-md transition" onclick="startChat(${id})"><div class="flex items-center space-x-3"><div class="relative"><img src="${u?.avatar}" class="w-12 h-12 rounded-full"><div class="${u?.online ? 'online-dot' : 'offline-dot'}"></div></div><div class="flex-1"><p class="font-semibold">${u?.name}</p><p class="text-sm text-gray-500">${msg.text.substring(0, 40)}</p></div><span class="text-xs text-gray-400">${new Date(msg.timestamp).toLocaleDateString()}</span></div></div>`; }).join('') : '<div class="text-center py-12 text-gray-500"><i class="fas fa-comment text-4xl mb-3 opacity-50"></i><p>No messages yet. Start a conversation!</p></div>'}</div>`;
+    }
+    
+    function startChat(userId) {
+      if(!currentUser) { showAuthModal('login'); return; }
+      const other = users.find(u => u.id === userId);
+      const modalHtml = `<div class="modal-overlay" onclick="closeModal('chatModal')"><div class="modal-content h-[500px] flex flex-col" onclick="event.stopPropagation()"><div class="p-4 border-b flex justify-between items-center"><h3 class="font-bold"><i class="fas fa-circle text-green-500 text-xs mr-1"></i> ${other.name}</h3><button onclick="closeModal('chatModal')"><i class="fas fa-times"></i></button></div><div id="chatMessagesContainer" class="flex-1 overflow-y-auto p-4 space-y-3"></div><div class="p-4 border-t flex"><input type="text" id="chatInput" placeholder="Type a message..." class="flex-1 border rounded-xl px-3 py-2"><button onclick="sendChatMessage()" class="ml-2 btn-primary text-white px-4 py-2 rounded-xl">Send</button></div></div></div>`;
+      document.getElementById('chatModal').innerHTML = modalHtml;
+      document.getElementById('chatModal').classList.remove('hidden');
+      currentChatPartner = userId;
+      loadChatMessages();
+    }
+    
+    function loadChatMessages() {
+      const relevant = messages.filter(m => (m.senderId === currentUser.id && m.receiverId === currentChatPartner) || (m.senderId === currentChatPartner && m.receiverId === currentUser.id)).sort((a,b) => new Date(a.timestamp) - new Date(b.timestamp));
+      const container = document.getElementById('chatMessagesContainer');
+      if(container) {
+        container.innerHTML = relevant.map(m => `<div class="flex ${m.senderId === currentUser.id ? 'justify-end' : 'justify-start'}"><div class="${m.senderId === currentUser.id ? 'chat-bubble-user' : 'chat-bubble-other'}">${m.text}<div class="text-xs ${m.senderId === currentUser.id ? 'text-orange-100' : 'text-gray-400'} mt-1">${new Date(m.timestamp).toLocaleTimeString()}</div></div></div>`).join('');
+        container.scrollTop = container.scrollHeight;
+      }
+      messages.forEach(m => { if(m.senderId === currentChatPartner && m.receiverId === currentUser.id && !m.read) m.read = true; });
+      saveData();
+    }
+    
+    function sendChatMessage() {
+      const input = document.getElementById('chatInput');
+      const text = input?.value.trim();
+      if(!text) return;
+      const newMsg = { id: Date.now(), senderId: currentUser.id, receiverId: currentChatPartner, text, read: false, timestamp: new Date().toISOString() };
+      messages.push(newMsg); saveData(); if(input) input.value = ''; loadChatMessages();
+    }
+    
+    function showProfile() { if(currentUser) viewProfile(currentUser.id); else showAuthModal('login'); }
+    
+    function showFriends() {
+      if(!currentUser) { showAuthModal('login'); return; }
+      currentNav = 'friends'; updateActiveNav();
+      const friends = users.filter(u => u.id !== currentUser.id && u.emailVerified);
+      document.getElementById('mainContent').innerHTML = `<div><h2 class="text-2xl font-bold mb-4">👥 People You May Know</h2><div class="grid gap-3">${friends.map(f => `<div class="bg-white rounded-2xl p-4 shadow-sm flex items-center space-x-3 hover:shadow-md transition"><div class="relative"><img src="${f.avatar}" class="w-14 h-14 rounded-full"><div class="${f.online ? 'online-dot' : 'offline-dot'}"></div></div><div class="flex-1"><p class="font-semibold">${f.name}</p><p class="text-sm text-gray-500">${f.role === 'fundi' ? f.skills?.join(', ') || 'Fundi' : 'Client'}</p><p class="text-xs text-gray-400"><i class="fas fa-map-marker-alt"></i> ${f.location}</p></div><button onclick="followUser(${f.id})" class="follow-btn ${currentUser?.following?.includes(f.id) ? 'following' : 'bg-[#ff6a00] text-white'} px-4 py-2 rounded-full text-sm">${currentUser?.following?.includes(f.id) ? 'Following' : 'Follow'}</button><button onclick="startChat(${f.id})" class="btn-primary text-white px-4 py-2 rounded-full text-sm">Message</button></div>`).join('')}</div></div>`;
+    }
+    
+    function showEditProfile() {
+      const modalHtml = `<div class="modal-overlay" onclick="closeModal('editProfileModal')"><div class="modal-content p-6" onclick="event.stopPropagation()"><h3 class="text-xl font-bold mb-4">Edit Profile</h3><input type="text" id="editName" placeholder="Full Name" value="${currentUser.name}" class="w-full border rounded-xl p-3 mb-3"><input type="text" id="editLocation" placeholder="Location" value="${currentUser.location || ''}" class="w-full border rounded-xl p-3 mb-3"><input type="tel" id="editPhone" placeholder="Phone Number" value="${currentUser.phone || ''}" class="w-full border rounded-xl p-3 mb-3"><textarea id="editBio" placeholder="Bio" rows="3" class="w-full border rounded-xl p-3 mb-3">${currentUser.bio || ''}</textarea><div class="mb-3"><label class="block text-sm font-medium mb-2">Skills (click to add)</label><div id="skillsContainer" class="flex flex-wrap gap-2 mb-2">${currentUser.skills?.map(s => `<span class="skill-tag" onclick="removeSkill('${s}')">${s} ✕</span>`).join('') || ''}</div><div class="flex gap-2"><input type="text" id="newSkill" placeholder="Add new skill" class="flex-1 border rounded-xl p-2"><select id="skillCategory" class="border rounded-xl p-2"><option value="">Or select</option>${ALL_SKILLS.map(s => `<option value="${s}">${s}</option>`).join('')}</select><button onclick="addSkill()" class="btn-primary text-white px-3 py-2 rounded-xl">Add</button></div></div><div class="flex gap-2 mt-4"><button onclick="closeModal('editProfileModal')" class="flex-1 border rounded-xl py-2">Cancel</button><button onclick="saveProfile()" class="flex-1 btn-primary text-white rounded-xl py-2">Save Changes</button></div></div></div>`;
+      document.getElementById('editProfileModal').innerHTML = modalHtml; openModal('editProfileModal');
+    }
+    
+    function addSkill() {
+      const newSkill = document.getElementById('newSkill').value.trim();
+      const selectedSkill = document.getElementById('skillCategory').value;
+      const skill = newSkill || selectedSkill;
+      if(skill && !currentUser.skills.includes(skill)) {
+        currentUser.skills.push(skill);
+        const container = document.getElementById('skillsContainer');
+        container.innerHTML = currentUser.skills.map(s => `<span class="skill-tag" onclick="removeSkill('${s}')">${s} ✕</span>`).join('');
+        document.getElementById('newSkill').value = '';
+        document.getElementById('skillCategory').value = '';
+      }
+    }
+    
+    function removeSkill(skill) {
+      currentUser.skills = currentUser.skills.filter(s => s !== skill);
+      const container = document.getElementById('skillsContainer');
+      container.innerHTML = currentUser.skills.map(s => `<span class="skill-tag" onclick="removeSkill('${s}')">${s} ✕</span>`).join('');
+    }
+    
+    function saveProfile() {
+      currentUser.name = document.getElementById('editName').value;
+      currentUser.location = document.getElementById('editLocation').value;
+      currentUser.phone = document.getElementById('editPhone').value;
+      currentUser.bio = document.getElementById('editBio').value;
+      saveData(); closeModal('editProfileModal'); showToast('Profile updated!', 'success'); showProfile();
+    }
+    
+    function openPostJobModal() {
+      if(!currentUser) { showAuthModal('login'); return; }
+      const modalHtml = `<div class="modal-overlay" onclick="closeModal('postJobModal')"><div class="modal-content p-6" onclick="event.stopPropagation()"><h3 class="text-xl font-bold mb-4">📢 Post a Job</h3><input type="text" id="jobTitle" placeholder="Job Title" class="w-full border rounded-xl p-2.5 mb-3"><select id="jobCategorySelect" class="w-full border rounded-xl p-2.5 mb-3"><option value="Plumbing">🔧 Plumbing</option><option value="Electric">⚡ Electric</option><option value="Carpentry">🪚 Carpentry</option><option value="Ujenzi">🏗️ Ujenzi</option><option value="Painting">🎨 Painting</option><option value="Welding">🔥 Welding</option><option value="Tiling">📐 Tiling</option></select><input type="number" id="jobBudget" placeholder="Budget (TZS)" class="w-full border rounded-xl p-2.5 mb-3"><input type="text" id="jobLocation" placeholder="Location" class="w-full border rounded-xl p-2.5 mb-3"><textarea id="jobDescription" placeholder="Job Description" class="w-full border rounded-xl p-2.5 mb-4" rows="3"></textarea><div class="flex gap-2"><button onclick="closeModal('postJobModal')" class="flex-1 border rounded-xl py-2">Cancel</button><button onclick="submitJob()" class="flex-1 btn-primary text-white rounded-xl py-2">Post Job</button></div></div></div>`;
+      document.getElementById('postJobModal').innerHTML = modalHtml; openModal('postJobModal');
+    }
+    
+    function submitJob() {
+      const newJob = { id: Date.now(), title: document.getElementById('jobTitle').value, category: document.getElementById('jobCategorySelect').value, budget: parseInt(document.getElementById('jobBudget').value), location: document.getElementById('jobLocation').value, description: document.getElementById('jobDescription').value, clientId: currentUser.id, status: "open", applicants: [], createdAt: new Date().toISOString() };
+      jobs.push(newJob); saveData(); closeModal('postJobModal'); showToast('Job posted!', 'success'); showJobs();
+    }
+    
+    function requestService(userId) { startChat(userId); showToast('Service request sent!', 'success'); }
+    
+    function viewUserPosts(userId) { viewProfile(userId); }
+    function viewFollowers(userId) { showToast('Coming soon - View followers list', 'info'); }
+    function viewFollowing(userId) { showToast('Coming soon - View following list', 'info'); }
+    
+    function showAuthModal(type) {
+      const modalHtml = `<div class="modal-overlay" onclick="closeModal('authModal')"><div class="modal-content p-6" onclick="event.stopPropagation()"><div class="flex justify-between items-center mb-4"><h3 class="text-2xl font-bold">${type === 'login' ? 'Welcome Back' : 'Create Account'}</h3><button onclick="closeModal('authModal')"><i class="fas fa-times"></i></button></div><div id="authFormInner"></div></div></div>`;
+      document.getElementById('authModal').innerHTML = modalHtml; openModal('authModal');
+      const form = document.getElementById('authFormInner');
+      if(type === 'login') {
+        form.innerHTML = `<input type="email" id="loginEmail" placeholder="Email" class="w-full border rounded-xl p-3 mb-3"><input type="password" id="loginPassword" placeholder="Password" class="w-full border rounded-xl p-3 mb-4"><button onclick="login()" class="w-full btn-primary text-white py-3 rounded-xl font-semibold">Login</button><p class="text-center mt-3"><button onclick="showForgotPassword()" class="text-[#ff6a00] text-sm">Forgot Password?</button></p><p class="text-center mt-3">New here? <button onclick="showAuthModal('register')" class="text-[#ff6a00] font-semibold">Create Account</button></p>`;
+      } else {
+        form.innerHTML = `<input type="text" id="regName" placeholder="Full Name" class="w-full border rounded-xl p-3 mb-3"><input type="email" id="regEmail" placeholder="Email" class="w-full border rounded-xl p-3 mb-3"><input type="password" id="regPassword" placeholder="Password" class="w-full border rounded-xl p-3 mb-3"><select id="regRole" class="w-full border rounded-xl p-3 mb-3"><option value="client">👔 Client - I need services</option><option value="fundi">🔨 Fundi - I provide services</option></select><input type="text" id="regLocation" placeholder="Location" class="w-full border rounded-xl p-3 mb-3"><input type="tel" id="regPhone" placeholder="Phone Number" class="w-full border rounded-xl p-3 mb-3"><div class="mb-3"><label class="block text-sm font-medium mb-2">Skills (for fundis)</label><div id="regSkillsContainer" class="flex flex-wrap gap-2 mb-2"></div><div class="flex gap-2"><input type="text" id="regNewSkill" placeholder="Add skill" class="flex-1 border rounded-xl p-2"><select id="regSkillSelect" class="border rounded-xl p-2"><option value="">Select skill</option>${ALL_SKILLS.map(s => `<option value="${s}">${s}</option>`).join('')}</select><button type="button" onclick="addRegSkill()" class="btn-primary text-white px-3 py-2 rounded-xl">Add</button></div></div><button onclick="register()" class="w-full btn-primary text-white py-3 rounded-xl font-semibold">Sign Up</button><p class="text-center mt-3">Have an account? <button onclick="showAuthModal('login')" class="text-[#ff6a00] font-semibold">Login</button></p>`;
+        window.regSkills = [];
+      }
+    }
+    
+    function addRegSkill() {
+      const newSkill = document.getElementById('regNewSkill').value.trim();
+      const selectedSkill = document.getElementById('regSkillSelect').value;
+      const skill = newSkill || selectedSkill;
+      if(skill && !window.regSkills.includes(skill)) {
+        window.regSkills.push(skill);
+        const container = document.getElementById('regSkillsContainer');
+        container.innerHTML = window.regSkills.map(s => `<span class="skill-tag" onclick="removeRegSkill('${s}')">${s} ✕</span>`).join('');
+        document.getElementById('regNewSkill').value = '';
+        document.getElementById('regSkillSelect').value = '';
+      }
+    }
+    
+    function removeRegSkill(skill) {
+      window.regSkills = window.regSkills.filter(s => s !== skill);
+      const container = document.getElementById('regSkillsContainer');
+      container.innerHTML = window.regSkills.map(s => `<span class="skill-tag" onclick="removeRegSkill('${s}')">${s} ✕</span>`).join('');
+    }
+    
+    function showForgotPassword() {
+      const modalHtml = `<div class="modal-overlay" onclick="closeModal('forgotPasswordModal')"><div class="modal-content p-6" onclick="event.stopPropagation()"><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-bold">🔐 Forgot Password</h3><button onclick="closeModal('forgotPasswordModal')"><i class="fas fa-times"></i></button></div><input type="email" id="resetEmail" placeholder="Email address" class="w-full border rounded-xl p-3 mb-4"><button onclick="sendResetCode()" class="w-full btn-primary text-white py-3 rounded-xl font-semibold">Send Reset Code</button><p class="text-center mt-4"><button onclick="showAuthModal('login')" class="text-[#ff6a00]">Back to Login</button></p></div></div>`;
+      document.getElementById('forgotPasswordModal').innerHTML = modalHtml; openModal('forgotPasswordModal');
+    }
+    
+    async function sendResetCode() {
+      const email = document.getElementById('resetEmail')?.value; const user = users.find(u => u.email === email);
+      if(!user) { showToast('Email not found', 'error'); return; }
+      const code = generateCode(); user.resetCode = code; saveData();
+      try { await emailjs.send(EMAIL_CONFIG.serviceId, EMAIL_CONFIG.templateId, { to_name: user.name, to_email: email, verification_code: code }); showToast(`Reset code sent`, 'success'); } catch(e) { showToast(`Code: ${code}`, 'info'); }
+      showResetPasswordModal(email);
+    }
+    
+    function showResetPasswordModal(email) {
+      const modalHtml = `<div class="modal-overlay" onclick="closeModal('forgotPasswordModal')"><div class="modal-content p-6" onclick="event.stopPropagation()"><h3 class="text-xl font-bold mb-4">Reset Password</h3><input type="text" id="resetCode" placeholder="Enter 6-digit code" maxlength="6" class="w-full border rounded-xl p-3 mb-3"><input type="password" id="newPassword" placeholder="New Password" class="w-full border rounded-xl p-3 mb-3"><input type="password" id="confirmPassword" placeholder="Confirm Password" class="w-full border rounded-xl p-3 mb-4"><button onclick="resetPassword('${email}')" class="w-full btn-primary text-white py-3 rounded-xl font-semibold">Reset Password</button></div></div>`;
+      document.getElementById('forgotPasswordModal').innerHTML = modalHtml;
+    }
+    
+    function resetPassword(email) {
+      const code = document.getElementById('resetCode')?.value; const newPass = document.getElementById('newPassword')?.value; const confirmPass = document.getElementById('confirmPassword')?.value;
+      const user = users.find(u => u.email === email);
+      if(!user || user.resetCode !== code) { showToast('Invalid reset code', 'error'); return; }
+      if(newPass !== confirmPass) { showToast('Passwords do not match', 'error'); return; }
+      user.password = newPass; user.resetCode = null; saveData(); showToast('Password reset successfully!', 'success'); closeModal('forgotPasswordModal'); showAuthModal('login');
+    }
+    
+    async function login() {
+      const user = users.find(u => u.email === document.getElementById('loginEmail')?.value && u.password === document.getElementById('loginPassword')?.value);
+      if(user) {
+        if(!user.emailVerified) { pendingVerification = user; await sendVerificationEmail(user.email, user.name, user.verificationCode); closeModal('authModal'); return; }
+        user.online = true; currentUser = user; saveData(); closeModal('authModal'); updateUI(); showHome(); showToast(`Welcome ${user.name}!`, 'success');
+      } else showToast('Invalid credentials', 'error');
+    }
+    
+    async function register() {
+      const name = document.getElementById('regName')?.value, email = document.getElementById('regEmail')?.value, password = document.getElementById('regPassword')?.value, role = document.getElementById('regRole')?.value, location = document.getElementById('regLocation')?.value, phone = document.getElementById('regPhone')?.value;
+      if(!name || !email || !password || !location) { showToast('Please fill all fields', 'error'); return; }
+      if(users.find(u => u.email === email)) { showToast('Email already registered', 'error'); return; }
+      const code = generateCode();
+      const newUser = { id: Date.now(), name, email, password, role, location, phone, avatar: `https://ui-avatars.com/api/?background=ff6a00&color=fff&name=${encodeURIComponent(name)}`, bio: '', emailVerified: false, verificationCode: code, skills: window.regSkills || [], followers: [], following: [], posts: [], online: true, completedJobs: 0, rating: 0, joined: new Date().toISOString() };
+      users.push(newUser); saveData(); await sendVerificationEmail(email, name, code); pendingVerification = newUser; closeModal('authModal'); showToast('Check your email for verification code', 'success');
+    }
+    
+    function logout() { if(currentUser) currentUser.online = false; currentUser = null; localStorage.removeItem('fundi_currentUser_v3'); updateUI(); showLandingPage(); }
+    
+    function showLandingPage() {
+      document.getElementById('mainContent').innerHTML = `<div class="text-center py-20"><div class="gradient-primary w-24 h-24 rounded-full flex items-center justify-center mx-auto mb-6"><i class="fas fa-gavel text-white text-3xl"></i><i class="fas fa-screwdriver text-white text-3xl ml-2"></i></div><h1 class="text-3xl font-bold mb-3">FundiConnect</h1><p class="text-gray-600 mb-8 max-w-md mx-auto">Connect with skilled fundis across Tanzania. Post jobs, share work, and build your network.</p><div class="flex gap-4 justify-center flex-wrap"><button onclick="showAuthModal('register')" class="btn-primary text-white px-8 py-3 rounded-full">Get Started</button><button onclick="showAuthModal('login')" class="border-2 border-[#ff6a00] text-[#ff6a00] px-8 py-3 rounded-full">Login</button></div><div class="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-2xl mx-auto mt-12"><div><i class="fas fa-check-circle text-[#ff6a00] text-2xl mb-2"></i><p class="text-sm">Trusted Fundis</p></div><div><i class="fas fa-comments text-[#ff6a00] text-2xl mb-2"></i><p class="text-sm">Real-time Chat</p></div><div><i class="fas fa-briefcase text-[#ff6a00] text-2xl mb-2"></i><p class="text-sm">Job Posting</p></div><div><i class="fas fa-star text-[#ff6a00] text-2xl mb-2"></i><p class="text-sm">Ratings & Reviews</p></div></div></div>`;
+    }
+    
+    function updateActiveNav() {
+      document.querySelectorAll('.nav-link, .mobile-nav-item').forEach(i => { if(i.dataset?.nav === currentNav) i.classList.add('active'); else i.classList.remove('active'); });
+    }
+    
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function showToast(msg, type = 'info') { const t = document.createElement('div'); t.className = `toast ${type === 'error' ? 'bg-red-500' : type === 'success' ? 'bg-green-500' : 'bg-gray-800'}`; t.innerText = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3000); }
+    
+    // Event Listeners
+    document.querySelectorAll('.nav-link, .mobile-nav-item').forEach(item => { item.addEventListener('click', () => { const nav = item.dataset.nav; if(nav === 'home') showHome(); else if(nav === 'search') showSearch(); else if(nav === 'jobs') showJobs(); else if(nav === 'messages') showMessages(); else if(nav === 'profile') showProfile(); else if(nav === 'friends') showFriends(); else if(nav === 'notifications') showNotifications(); }); });
+    document.getElementById('notifIcon')?.addEventListener('click', showNotifications);
+    document.getElementById('headerSearch')?.addEventListener('input', (e) => { currentSearchTerm = e.target.value; if(currentSearchTerm) { showSearch(); document.getElementById('globalSearch').value = currentSearchTerm; performGlobalSearch(); } });
+    document.getElementById('mobileSearch')?.addEventListener('input', (e) => { currentSearchTerm = e.target.value; if(currentSearchTerm) { showSearch(); document.getElementById('globalSearch').value = currentSearchTerm; performGlobalSearch(); } });
+    document.getElementById('createPostOverlay')?.addEventListener('click', closeCreatePost);
+    
+    updateUI();
+    if(currentUser) showHome();
+    else showLandingPage();
+  </script>
+</body>
+</html>
